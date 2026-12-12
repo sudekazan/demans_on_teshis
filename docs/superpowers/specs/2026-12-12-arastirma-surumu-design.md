@@ -391,7 +391,13 @@ Zorunlu kurallar:
 
 ## 10. Mobil uygulama mimarisi
 
-- **Teknoloji:** Flutter (stable). Mevcut paket kimliği `com.demans.onteshis.mobile` korunur (öneri). App Store Connect'te farklı bir kimlik açılmışsa o kullanılır.
+- **Teknoloji:** Flutter (stable).
+- **Ad ve kimlik:**
+  - Telefonda görünen ad: **Hatırla**.
+  - Paket kimliği (iOS bundle ID ve Android applicationId): `com.sudekazan.hatirla`.
+  - Dart paket adı: `hatirla`.
+  - Paket kimliklerinde Türkçe karakter kullanılamaz, bu yüzden "ı" yerine "i" yazılır. Görünen adda Türkçe karakter sorun değildir.
+  - App Store'da uygulama adları benzersiz olmak zorundadır. "Hatırla" adı alınmışsa mağaza adı olarak "Hatırla – Günlük Görevler" kullanılır. Telefonda görünen ad yine "Hatırla" kalır.
 - **Modüller:**
   - `enroll/`: QR okutma ya da kod girişi, kayıt
   - `protocol/`: bugün hangi oturum yapılacak, sıra numarası, süre sınırı, yarım oturum (durum makinesi)
@@ -636,7 +642,7 @@ GitHub Actions her gönderimde şunları çalıştırır:
 **Yeni yapı:**
 
 ```
-demans_on_teshis/
+hatirla/                  (repo ve proje klasörünün yeni adı)
   mobile/                 Flutter uygulaması (yeniden yazılır)
     assets/stimuli/v1/    eşdeğer uyaran setleri (JSON)
     assets/audio/         sesli yönergeler
@@ -661,6 +667,8 @@ demans_on_teshis/
 Eski kod git geçmişinde ve `eski-prototip` etiketinde kalır.
 
 **`.gitignore` düzeltmesi:** Kök dizindeki genel `lib/` kuralı kaldırılır.
+
+**Repo adı:** `demans_on_teshis` yerine `hatirla` olur. Yeniden adlandırma GitHub ayarlarından yapılır, eski bağlantılar GitHub tarafından otomatik olarak yeni adrese yönlendirilir. Klasör ve repo adlarında Türkçe karakter kullanılmaz, çünkü bazı derleme araçları (Gradle, CocoaPods) Türkçe karakterli yollarda hata verebilir.
 
 ## 18. Takvim (Aralık 2026 – Mayıs 2027)
 
@@ -707,7 +715,7 @@ Bu maddeler Word dosyasına "değişiklikleri izle" açıkken işlenir.
 1. Alt alan adı: `tarama.sudenurkazan.com.tr`
 2. MIT lisansı
 3. Nesne görselleri için Noto Emoji
-4. Paket kimliği `com.demans.onteshis.mobile` olarak korunur
+4. Paket kimliği `com.sudekazan.hatirla` (Sudenur'un seçtiği `hatırla`, Türkçe karakter kullanılamadığı için `hatirla` yazıldı)
 5. Ubuntu 24.04
 6. 21 günlük süre sınırı ve 2 saat sonra ikinci hatırlatma
 7. Yarım oturumun sıra numarasını kullanması
@@ -722,6 +730,6 @@ Bu maddeler Word dosyasına "değişiklikleri izle" açıkken işlenir.
 
 ### Sudenur'un cevaplaması gerekenler
 1. **Sunucunun işletim sistemi:** Windows mu, Linux mu? Sunucuda başka bir şey çalışıyor mu? Windows ise ve başka bir şey yoksa Ubuntu 24.04 ile yeniden kurulmasını öneriyorum.
-2. **Uygulamanın telefonda görünen adı:** Katılımcıyı korkutmayacak, nötr bir ad olmalı. Örnekler: "Günlük Görevler", "Zihin Görevleri".
-3. **App Store Connect'te açılmış uygulama kaydı:** Varsa, paket kimliği ne?
+2. ~~Uygulamanın telefonda görünen adı~~ → **Hatırla** (cevaplandı).
+3. ~~App Store Connect kaydı~~ → Henüz yok. Paket kimliği `com.sudekazan.hatirla` (cevaplandı).
 4. **Seslendirme:** Kendi sesin mi, yoksa bir kez üretilip kaydedilecek TTS mi?
