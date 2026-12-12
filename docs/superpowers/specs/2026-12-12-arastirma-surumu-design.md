@@ -110,7 +110,7 @@ Klinikteki kâğıt-kalem testleri tek seferde yapılır. Eğitimden, yorgunlukt
 | Sunucu | (A) Python FastAPI + PostgreSQL, kendi sunucumuzda; (B) mevcut Node.js + MongoDB + ayrı Python servisi; (C) Firebase/Supabase | **A** | Sunucu, panel, PDF ve analiz tek dilde olur. Rapor ve analiz aynı kodu kullanır. İlişkisel tablolar ve CSV dışa aktarımı kolaydır. B'de iki servis birbirine bağlanmak zorundadır. C'de veri yurt dışında tutulur, bu da metne ve KVKK'ya aykırıdır. |
 | Mobil | Flutter; Swift + Kotlin (iki ayrı uygulama); React Native | **Flutter** | Tek kodla iki platform. Görevler her cihazda birebir aynı olur. Öğrenci Flutter biliyor. Zamanlama hassasiyeti pratikte telefonun kendi diliyle yazılmış uygulamaya denktir (Bölüm 9). |
 | Panel | Sunucunun ürettiği HTML sayfaları; Flutter Web; ayrı bir SPA (React vb.) | **Sunucunun ürettiği HTML** (Jinja2) | En sade seçenek. Grafikler aynı şablonla hem ekranda hem PDF'te kullanılır. Doktor yalnızca tarayıcıyla girer. |
-| Sesli yönerge | Cihazın kendi seslendirmesi (TTS); önceden kaydedilmiş ses dosyası | **Kayıtlı ses dosyası** | Bazı Android cihazlarda Türkçe TTS sesi yok. Herkesin aynı yönergeyi aynı sesle duyması ölçümün standart olması için gerekli. |
+| Sesli yönerge | Cihazın kendi seslendirmesi (TTS); önceden kaydedilmiş ses dosyası | **Yapay sesle bir kez üretilip kaydedilmiş ses dosyası** | Bazı Android cihazlarda Türkçe TTS sesi yok. Herkesin aynı yönergeyi aynı sesle duyması ölçümün standart olması için gerekli. |
 | Bildirim | Sunucudan push (FCM/APNs); cihazın kendi yerel bildirimi | **Yerel bildirim** | Sunucuya ve üçüncü taraf servise gerek yoktur. İnternet olmasa da çalışır. |
 
 ## 5. Sistem genel görünümü
@@ -134,7 +134,7 @@ Klinikteki kâğıt-kalem testleri tek seferde yapılır. Eğitimden, yorgunlukt
                                         +-------------------------------------+
 ```
 
-- **Adres (öneri):** `https://tarama.sudenurkazan.com.tr`. Alan adında "teşhis" değil "tarama" kullanıldı.
+- **Adres:** `https://hatirla.sudenurkazan.com.tr` (uygulamanın adıyla uyumlu).
   - Mobil API: `/api/v1/`
   - Panel: `/panel/`
 
@@ -414,7 +414,13 @@ Zorunlu kurallar:
   - Her oturumun kimliği cihazda üretilen bir UUID'dir. Aynı oturum iki kez gönderilirse sunucu bunu tek kayıt olarak tutar.
 - **Saat:** Kayıt sırasında sunucu saati alınır ve cihaz saatiyle arasındaki fark kaydedilir. Tüm zamanlar UTC ve yerel saat dilimi farkıyla birlikte saklanır.
 - **Gizli anahtar:** Cihaza özel anahtar güvenli depoda tutulur (iOS Keychain / Android Keystore).
-- **Ses:** Ses dosyaları uygulama içinde gelir. Ses metinleri planlama aşamasında yazılacak. Seslendirmeyi Sudenur kendi sesiyle ya da yüksek kaliteli bir Türkçe TTS ile **bir kez** üretip dosyaya kaydedebilir.
+- **Ses:**
+  - Ses dosyaları uygulamayla birlikte gelir. Telefonun kendi seslendirmesi kullanılmaz.
+  - Sesler **yapay sesle bir kez üretilir** (Sudenur'un kararı).
+  - Ses metinleri `mobile/assets/audio/metinler.tr.txt` dosyasında, üretim betiği `server/tools/generate_audio.py` dosyasında durur. Metin değişirse sesler betikle yeniden üretilir.
+  - Seslendirme motoru (öneri): Önce ücretsiz ve çevrimdışı çalışan **Piper** Türkçe sesi denenir. Sudenur dinler, kalitesi yetersiz bulursa sesler bulut tabanlı bir Türkçe sesle (ör. Google Cloud TTS) bir kez üretilir.
+  - Bu motora yalnızca yönerge metinleri gider, katılımcı verisi gitmez.
+  - Seçilen motorun lisansı, üretilen seslerin dağıtımına izin vermelidir. Bu, repoda belirtilir.
 
 ## 11. Sunucu: veri modeli ve API
 
@@ -549,13 +555,15 @@ Rapor, `metrics.py` dosyasının **aynısını** kullanır.
 
 ## 15. Kurulum: sunucu ve dağıtım
 
-- **İşletim sistemi:** Ubuntu 24.04 LTS (öneri). Oculeth paneli "Windows / Uzak Masaüstü" yazıyor, işletim sisteminin teyit edilmesi gerekiyor (Bölüm 20).
+- **İşletim sistemi:** Ubuntu 24.04 LTS.
+  - Sunucu 12.12.2026'da yeni açıldı ve üzerinde başka bir şey yok. Mevcut işletim sistemi bilinmiyor; Oculeth paneli "Windows / Uzak Masaüstü" diyor.
+  - Bu yüzden 1. adımın başında sunucu, Oculeth panelinden (yoksa destek talebiyle) **Ubuntu 24.04 ile yeniden kurulur**.
 - **Docker Compose servisleri:**
   - `caddy`
   - `app` (FastAPI)
   - `db` (PostgreSQL 16)
   - `backup` (zamanlanmış yedek)
-- **DNS:** `tarama.sudenurkazan.com.tr` için A kaydı, VPS'in IP'sine.
+- **DNS:** `hatirla.sudenurkazan.com.tr` ve `demo-hatirla.sudenurkazan.com.tr` için A kaydı, VPS'in IP'sine.
 - **Sunucu sıkılaştırma:**
   - SSH yalnızca anahtarla, parolayla root girişi kapalı.
   - Güvenlik duvarında yalnızca 22, 80 ve 443 numaralı bağlantı noktaları açık.
@@ -609,7 +617,7 @@ Rapor, `metrics.py` dosyasının **aynısını** kullanır.
 
 ### 16.6 Uçtan uca demo
 - Simülatör, 20 sahte katılımcıyı **gerçek API üzerinden** demo sunucusuna yükler.
-- Demo, gerçek veriden **ayrı** bir kurulumdur: aynı VPS'te ayrı bir Docker Compose projesi, ayrı veritabanı ve `demo-tarama.sudenurkazan.com.tr` alt alan adı (öneri). Böylece sahte veri gerçek veriye karışmaz.
+- Demo, gerçek veriden **ayrı** bir kurulumdur: aynı VPS'te ayrı bir Docker Compose projesi, ayrı veritabanı ve `demo-hatirla.sudenurkazan.com.tr` alt alan adı (öneri). Böylece sahte veri gerçek veriye karışmaz.
 - Panelde raporların ve PDF'lerin doğru oluştuğu kontrol edilir.
 - Bitirme sunumunda bu veriler kullanılır.
 
@@ -712,7 +720,7 @@ Bu maddeler Word dosyasına "değişiklikleri izle" açıkken işlenir.
 ## 20. Kararlar ve açık sorular
 
 ### Belgeyi yazanın verdiği kararlar (kontrol et)
-1. Alt alan adı: `tarama.sudenurkazan.com.tr`
+1. ~~Alt alan adı~~ → `hatirla.sudenurkazan.com.tr` (Sudenur onayladı)
 2. MIT lisansı
 3. Nesne görselleri için Noto Emoji
 4. Paket kimliği `com.sudekazan.hatirla` (Sudenur'un seçtiği `hatırla`, Türkçe karakter kullanılamadığı için `hatirla` yazıldı)
@@ -725,11 +733,12 @@ Bu maddeler Word dosyasına "değişiklikleri izle" açıkken işlenir.
 11. Android katılımcı dağıtımının APK ile yapılması
 12. Cihazdaki verinin protokol bittikten 7 gün sonra silinmesi
 13. Postgres için LUKS şifreli birim
-15. Demo verisinin ayrı bir kurulumda (`demo-tarama` alt alan adı) tutulması
+15. Demo verisinin ayrı bir kurulumda (`demo-hatirla` alt alan adı) tutulması
+16. Seslendirme motoru: önce Piper, yetersizse bulut tabanlı Türkçe ses
 14. Okuryazarlık ve MoCA konusunda (b) seçeneği (Bölüm 19, madde 3)
 
 ### Sudenur'un cevaplaması gerekenler
-1. **Sunucunun işletim sistemi:** Windows mu, Linux mu? Sunucuda başka bir şey çalışıyor mu? Windows ise ve başka bir şey yoksa Ubuntu 24.04 ile yeniden kurulmasını öneriyorum.
+1. ~~Sunucunun işletim sistemi~~ → Bilinmiyor. Sunucu yeni ve boş olduğu için 1. adımda Ubuntu 24.04 ile yeniden kurulacak (cevaplandı).
 2. ~~Uygulamanın telefonda görünen adı~~ → **Hatırla** (cevaplandı).
 3. ~~App Store Connect kaydı~~ → Henüz yok. Paket kimliği `com.sudekazan.hatirla` (cevaplandı).
-4. **Seslendirme:** Kendi sesin mi, yoksa bir kez üretilip kaydedilecek TTS mi?
+4. ~~Seslendirme~~ → Yapay sesle bir kez üretilecek (cevaplandı).
