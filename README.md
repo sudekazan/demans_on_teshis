@@ -10,7 +10,13 @@
 
 ## Neden bırakıldı?
 
-[Sude dolduracak]
+Bu prototip, bitirme projesinin araştırma tasarımına uymadığı için bırakıldı:
+
+- **Okuma ve rakam gerektiriyordu.** Stroop ve sayı dizisi testleri okuma ya da rakam bilgisine dayanır. Hatırla'da görevlerin okuma bilmeyen katılımcılarca da yapılabilmesi hedeflendi.
+- **Üçüncü taraf yapay zekâ kullanıyordu.** Öneriler için test özetleri Google Gemini'ye gönderiliyordu. Hatırla'da verinin üçüncü taraflara gitmemesi ve Türkiye'deki bir sunucuda kalması istendi.
+- **Katılımcıya performansı hakkında uyarı gösterecek şekilde tasarlanmıştı.** Hatırla'da katılımcı sonuç görmez. Ölçümler, yorum ve tanı etiketi olmadan doktora ya da araştırmacıya sunulur.
+
+Bu gereksinimler hem görevleri hem sunucu mimarisini değiştirdiği için prototipi dönüştürmek yerine Hatırla baştan geliştirildi.
 
 ---
 
